@@ -1,5 +1,6 @@
 /**
- * HashTool.js - MD5 / SHA1 / SHA256 / SHA512 Hash 计算
+ * HashTool.js - MD5 / SHA1 / SHA256 / SHA512
+ * Fix: use CryptoJS string API directly, not WordArray.create
  */
 (function () {
   window.HashTool = {
@@ -10,18 +11,21 @@
         this.error = '';
         if (!this.input) { this.results = {}; return; }
         try {
-          const wordArray = CryptoJS.lib.WordArray.create(new TextEncoder().encode(this.input));
           this.results = {
-            MD5: CryptoJS.MD5(wordArray).toString(),
-            SHA1: CryptoJS.SHA1(wordArray).toString(),
-            'SHA-256': CryptoJS.SHA256(wordArray).toString(),
-            'SHA-512': CryptoJS.SHA512(wordArray).toString(),
+            MD5:      CryptoJS.MD5(this.input).toString(),
+            SHA1:     CryptoJS.SHA1(this.input).toString(),
+            'SHA-256': CryptoJS.SHA256(this.input).toString(),
+            'SHA-512': CryptoJS.SHA512(this.input).toString(),
           };
         } catch (e) { this.error = e.message; }
       },
       copy(v) { Toolbox.copy(v); },
     },
-    mounted() { const d = Toolbox.debounce(function () { this.compute(); }, 400); this.$watch('input', () => d.call(this)); this.compute(); },
+    mounted() {
+      const d = Toolbox.debounce(function () { this.compute(); }, 400);
+      this.$watch('input', () => d.call(this));
+      this.compute();
+    },
     template: `
       <div>
         <div class="block" style="margin-bottom:16px;">

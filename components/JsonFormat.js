@@ -1,10 +1,10 @@
 /**
- * JsonFormat.js - JSON 格式化 / 压缩 / 转义
+ * JsonFormat.js - JSON 格式化 / 压缩 / 转义，使用自定义树形组件
  */
 (function () {
   window.JsonFormat = {
     name: 'JsonFormat',
-    components: { JsonEditorView: window.JsonEditorView },
+    components: { JsonTreeView: window.JsonTreeView },
     data() {
       return { input: '', output: '', jsonObj: null, error: '' };
     },
@@ -15,11 +15,7 @@
           const obj = JSON.parse(this.input);
           this.output = JSON.stringify(obj, null, 2);
           this.jsonObj = obj;
-        } catch (e) {
-          this.error = e.message;
-          this.output = '';
-          this.jsonObj = null;
-        }
+        } catch (e) { this.error = e.message; this.output = ''; this.jsonObj = null; }
       },
       minify() {
         this.error = '';
@@ -27,26 +23,20 @@
           const obj = JSON.parse(this.input);
           this.output = JSON.stringify(obj);
           this.jsonObj = obj;
-        } catch (e) {
-          this.error = e.message;
-        }
+        } catch (e) { this.error = e.message; }
       },
-      escape() {
-        this.output = JSON.stringify(this.input);
-      },
+      escape() { this.error = ''; this.jsonObj = null; this.output = JSON.stringify(this.input); },
       unescape() {
-        try {
-          this.output = JSON.parse(this.input);
-        } catch (e) {
-          this.error = e.message;
-        }
+        this.error = '';
+        try { const v = JSON.parse(this.input); this.output = typeof v === 'string' ? v : JSON.stringify(v, null, 2); this.jsonObj = null; }
+        catch (e) { this.error = e.message; }
       },
       clear() { this.input = ''; this.output = ''; this.jsonObj = null; this.error = ''; },
       copy() { Toolbox.copy(this.output); },
     },
     mounted() {
-      const debounced = Toolbox.debounce(function () { this.format(); }, 400);
-      this.$watch('input', () => debounced.call(this));
+      const d = Toolbox.debounce(function () { this.format(); }, 400);
+      this.$watch('input', () => d.call(this));
     },
     template: `
       <div class="main">
@@ -64,13 +54,11 @@
         </div>
         <div class="block">
           <label>输出</label>
-          <div class="output">
-            <JsonEditorView v-if="jsonObj !== null" :json="jsonObj" />
-            <div v-else>{{ output }}</div>
+          <div class="output" style="min-height:360px;overflow:auto;">
+            <JsonTreeView v-if="jsonObj !== null" :json="jsonObj" />
+            <pre v-else style="margin:0;white-space:pre-wrap;">{{ output }}</pre>
           </div>
-          <div class="btns">
-            <button @click="copy" :disabled="!output">复制</button>
-          </div>
+          <div class="btns"><button @click="copy" :disabled="!output">复制</button></div>
         </div>
       </div>
     `

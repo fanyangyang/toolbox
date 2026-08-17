@@ -1,10 +1,12 @@
 /**
  * app.js - Toolbox root Vue app
+ * Layout: collapsible left sidebar + multi-tab content area
+ * Tabs keep state until page refresh
  */
 window.addEventListener('DOMContentLoaded', function () {
-  const { createApp } = Vue;
+  const { createApp, ref, computed, reactive } = Vue;
 
-  const categories = [
+  const CATEGORIES = [
     {
       key: 'format', name: '格式化',
       tools: [
@@ -53,57 +55,148 @@ window.addEventListener('DOMContentLoaded', function () {
     },
   ];
 
+  // Flat tool lookup
+  const TOOL_MAP = {};
+  CATEGORIES.forEach(c => c.tools.forEach(t => { TOOL_MAP[t.key] = t; }));
+
+  // All component registrations
   const allComps = {};
-  categories.forEach(c => c.tools.forEach(t => { allComps[t.comp] = window[t.comp]; }));
+  CATEGORIES.forEach(c => c.tools.forEach(t => { allComps[t.comp] = window[t.comp]; }));
+
+  let tabIdSeq = 1;
 
   createApp({
     components: allComps,
+
     data() {
       return {
-        categories,
-        activeCat: 'format',
-        activeTool: 'json-format',
+        categories: CATEGORIES,
+        sidebarCollapsed: false,
+        // which categories are open in sidebar
+        openCats: { format: true, codec: true, parse: true, generate: true },
+        // tabs: [{ id, toolKey, label }]
+        tabs: [{ id: tabIdSeq++, toolKey: 'json-format', label: 'JSON' }],
+        activeTabId: 1,
       };
     },
+
     computed: {
-      currentTools() {
-        const cat = this.categories.find(c => c.key === this.activeCat);
-        return cat ? cat.tools : [];
-      },
-      currentComp() {
-        const tool = this.currentTools.find(t => t.key === this.activeTool);
-        return tool ? tool.comp : null;
-      }
+      activeTab() { return this.tabs.find(t => t.id === this.activeTabId) || null; },
     },
+
     methods: {
-      selectCat(key) {
-        this.activeCat = key;
-        this.activeTool = this.currentTools[0].key;
+      toggleSidebar() { this.sidebarCollapsed = !this.sidebarCollapsed; },
+      toggleCat(key) { this.openCats[key] = !this.openCats[key]; },
+
+      // Open tool in new tab (always creates a new tab instance)
+      openNewTab(toolKey) {
+        const tool = TOOL_MAP[toolKey];
+        if (!tool) return;
+        const id = tabIdSeq++;
+        this.tabs.push({ id, toolKey, label: tool.name });
+        this.activeTabId = id;
       },
-      selectTool(key) { this.activeTool = key; },
+
+      // Click sidebar item: focus existing tab of same tool, or create one
+      selectTool(toolKey) {
+        const existing = this.tabs.find(t => t.toolKey === toolKey);
+        if (existing) {
+          this.activeTabId = existing.id;
+        } else {
+          this.openNewTab(toolKey);
+        }
+      },
+
+      activateTab(id) { this.activeTabId = id; },
+
+      closeTab(id) {
+        const idx = this.tabs.findIndex(t => t.id === id);
+        if (idx === -1) return;
+        this.tabs.splice(idx, 1);
+        if (this.tabs.length === 0) {
+          // Always keep at least one tab
+          const first = CATEGORIES[0].tools[0];
+          const newId = tabIdSeq++;
+          this.tabs.push({ id: newId, toolKey: first.key, label: first.name });
+          this.activeTabId = newId;
+        } else if (this.activeTabId === id) {
+          const newIdx = Math.min(idx, this.tabs.length - 1);
+          this.activeTabId = this.tabs[newIdx].id;
+        }
+      },
+
+      addTab(toolKey) {
+        // Called from + button — opens same tool as current tab in a new tab
+        this.openNewTab(toolKey || (this.activeTab ? this.activeTab.toolKey : CATEGORIES[0].tools[0].key));
+      },
+
+      isActiveInSidebar(toolKey) { return this.activeTab && this.activeTab.toolKey === toolKey; },
+
+      compFor(tab) { return TOOL_MAP[tab.toolKey] ? TOOL_MAP[tab.toolKey].comp : null; },
     },
+
     template: `
-      <div class="container">
-        <div class="header">
+      <div id="app">
+        <!-- Header -->
+        <div class="app-header">
+          <button class="secondary" style="padding:4px 10px;font-size:1rem;" @click="toggleSidebar" title="收起/展开菜单">☰</button>
           <h1>🦞 Toolbox</h1>
-          <div class="links">
-            <a href="https://github.com/fanyangyang/toolbox" target="_blank">GitHub</a>
+          <div class="links"><a href="https://github.com/fanyangyang/toolbox" target="_blank">GitHub</a></div>
+        </div>
+
+        <!-- Body -->
+        <div class="app-body">
+          <!-- Sidebar -->
+          <div class="sidebar" :class="{ collapsed: sidebarCollapsed }">
+            <div class="sidebar-scroll">
+              <div v-for="cat in categories" :key="cat.key" class="cat-group">
+                <div class="cat-header" :class="{ open: openCats[cat.key] }" @click="toggleCat(cat.key)">
+                  <span>{{ cat.name }}</span>
+                  <span class="arrow">▶</span>
+                </div>
+                <transition name="slide">
+                  <div v-show="openCats[cat.key]" class="cat-items">
+                    <div v-for="tool in cat.tools" :key="tool.key"
+                         class="sidebar-item"
+                         :class="{ active: isActiveInSidebar(tool.key) }"
+                         @click="selectTool(tool.key)"
+                         @dblclick="openNewTab(tool.key)"
+                         :title="'单击切换 / 双击新建 Tab'">
+                      {{ tool.name }}
+                    </div>
+                  </div>
+                </transition>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="desc">纯前端工具箱 · 离线可用 · 数据不离开浏览器</div>
-        <div class="cat-tabs">
-          <div v-for="c in categories" :key="c.key"
-               class="cat-tab" :class="{active: activeCat === c.key}"
-               @click="selectCat(c.key)">{{ c.name }}</div>
-        </div>
-        <div class="tool-tabs">
-          <div v-for="t in currentTools" :key="t.key"
-               class="tool-tab" :class="{active: activeTool === t.key}"
-               @click="selectTool(t.key)">{{ t.name }}</div>
-        </div>
-        <component :is="currentComp" v-if="currentComp" />
-        <div class="footer">
-          🦞 Toolbox · <a href="https://github.com/fanyangyang/toolbox" target="_blank">源码</a> · 纯前端，无后端
+
+          <!-- Tab area -->
+          <div class="tab-bar-wrap">
+            <!-- Tab bar -->
+            <div class="tab-bar">
+              <div v-for="tab in tabs" :key="tab.id"
+                   class="tab-item" :class="{ active: activeTabId === tab.id }"
+                   @click="activateTab(tab.id)">
+                <span>{{ tab.label }}</span>
+                <span class="tab-close" @click.stop="closeTab(tab.id)" title="关闭">✕</span>
+              </div>
+              <div class="tab-add" @click="addTab()" title="新建同类 Tab">＋</div>
+            </div>
+
+            <!-- Tab content — keep-alive preserves state across tab switches -->
+            <div class="tab-content">
+              <div class="tool-wrap">
+                <template v-for="tab in tabs" :key="tab.id">
+                  <div v-show="activeTabId === tab.id">
+                    <component :is="compFor(tab)" v-if="compFor(tab)" />
+                  </div>
+                </template>
+              </div>
+              <div class="footer">
+                🦞 Toolbox · <a href="https://github.com/fanyangyang/toolbox" target="_blank">源码</a> · 纯前端，离线可用 · 单击菜单项切换，双击新建 Tab
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     `
