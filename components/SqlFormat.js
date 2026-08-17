@@ -1,14 +1,18 @@
 /**
- * SqlFormat.js - SQL 格式化
+ * SqlFormat.js - SQL 格式化 + 树形折叠
  */
 (function () {
   window.SqlFormat = {
     name: 'SqlFormat',
-    data() { return { input: '', output: '', error: '' }; },
+    components: { CodeTreeView: window.CodeTreeView },
+    data() { return { input: '', tree: null, error: '' }; },
     methods: {
-      format() { this.error = ''; try { this.output = Toolbox.formatSql(this.input); } catch (e) { this.error = e.message; } },
-      clear() { this.input = ''; this.output = ''; this.error = ''; },
-      copy() { Toolbox.copy(this.output); },
+      format() {
+        this.error = '';
+        try { this.tree = Toolbox.sqlToTree(this.input); }
+        catch (e) { this.error = e.message; this.tree = null; }
+      },
+      clear() { this.input = ''; this.tree = null; this.error = ''; },
     },
     mounted() { const d = Toolbox.debounce(function () { this.format(); }, 400); this.$watch('input', () => d.call(this)); },
     template: `
@@ -21,8 +25,9 @@
         </div>
         <div class="block">
           <label>输出</label>
-          <div class="output"><pre style="margin:0;white-space:pre-wrap;">{{ output }}</pre></div>
-          <div class="btns"><button @click="copy" :disabled="!output">复制</button></div>
+          <div class="output" style="min-height:360px;overflow:auto;">
+            <CodeTreeView v-if="tree" :tree="tree" />
+          </div>
         </div>
       </div>
     `

@@ -1,20 +1,21 @@
 /**
- * YamlFormat.js - YAML 格式化
+ * YamlFormat.js - YAML 格式化 + 树形折叠
  */
 (function () {
   window.YamlFormat = {
     name: 'YamlFormat',
-    data() { return { input: '', output: '', error: '' }; },
+    components: { CodeTreeView: window.CodeTreeView },
+    data() { return { input: '', tree: null, error: '' }; },
     methods: {
       format() {
         this.error = '';
         try {
-          const obj = jsyaml.load(this.input);
-          this.output = jsyaml.dump(obj, { indent: 2, lineWidth: 120 });
-        } catch (e) { this.error = e.message; this.output = ''; }
+          // Validate by parsing, then build tree from raw text
+          jsyaml.load(this.input);
+          this.tree = Toolbox.yamlToTree(this.input);
+        } catch (e) { this.error = e.message; this.tree = null; }
       },
-      clear() { this.input = ''; this.output = ''; this.error = ''; },
-      copy() { Toolbox.copy(this.output); },
+      clear() { this.input = ''; this.tree = null; this.error = ''; },
     },
     mounted() { const d = Toolbox.debounce(function () { this.format(); }, 400); this.$watch('input', () => d.call(this)); },
     template: `
@@ -27,8 +28,9 @@
         </div>
         <div class="block">
           <label>输出</label>
-          <div class="output"><pre style="margin:0;white-space:pre-wrap;">{{ output }}</pre></div>
-          <div class="btns"><button @click="copy" :disabled="!output">复制</button></div>
+          <div class="output" style="min-height:360px;overflow:auto;">
+            <CodeTreeView v-if="tree" :tree="tree" />
+          </div>
         </div>
       </div>
     `

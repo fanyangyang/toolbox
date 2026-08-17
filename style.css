@@ -159,21 +159,34 @@ input[type="range"] { width: 180px; }
 .footer { color: #aaa; font-size: 0.82rem; text-align: center; padding: 12px 0 0; }
 .footer a { color: #409eff; text-decoration: none; }
 
-/* ===== JSON Tree View ===== */
-.jt-toolbar { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-.jt-root { font-family: 'JetBrains Mono','Fira Mono','Consolas',monospace; font-size: 0.88rem; line-height: 1.7; }
-.jt-node { position: relative; }
-.jt-toggle { cursor: pointer; color: #aaa; margin-right: 4px; font-size: 0.7rem; user-select: none; display: inline-block; width: 12px; }
-.jt-toggle:hover { color: #409eff; }
-.jt-key { color: #905; }
-.jt-colon { color: #777; }
-.jt-str { color: #690; }
-.jt-num { color: #07a; }
-.jt-bool { color: #219; font-weight: 600; }
-.jt-null { color: #aaa; font-style: italic; }
-.jt-bracket { color: #555; }
-.jt-preview { color: #999; cursor: pointer; font-style: italic; }
-.jt-preview:hover { color: #409eff; }
+/* ===== Code Tree View (通用树形折叠) ===== */
+.ct-toolbar { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.ct-toolbar button { padding: 4px 10px; font-size: 0.82rem; }
+.ct-root { font-family: 'JetBrains Mono','Fira Mono','Consolas',monospace; font-size: 0.88rem; line-height: 1.7; }
+.ct-node { position: relative; }
+.ct-toggle { cursor: pointer; color: #aaa; margin-right: 4px; font-size: 0.7rem; user-select: none; display: inline-block; width: 12px; }
+.ct-toggle:hover { color: #409eff; }
+.ct-toggle-placeholder { display: inline-block; width: 12px; }
+.ct-name { font-weight: 500; }
+.ct-value { color: #333; }
+.ct-meta { color: #aaa; font-size: 0.82rem; }
+.ct-preview { color: #999; cursor: pointer; font-style: italic; }
+.ct-preview:hover { color: #409eff; }
+/* type colors */
+.ct-type-null { color: #aaa; font-style: italic; }
+.ct-type-boolean { color: #219; font-weight: 600; }
+.ct-type-number { color: #07a; }
+.ct-type-string { color: #690; }
+.ct-type-array, .ct-type-object { color: #555; }
+.ct-type-tag { color: #905; font-weight: 500; }
+.ct-type-text { color: #444; }
+.ct-type-selector { color: #905; font-weight: 500; }
+.ct-type-prop { color: #07a; }
+.ct-type-key { color: #905; font-weight: 500; }
+.ct-type-keyword { color: #07a; font-weight: 600; text-transform: uppercase; }
+.ct-type-list-item { color: #690; }
+.ct-type-list-key { color: #905; }
+.ct-type-root { color: #555; font-weight: 600; }
 
 @media (max-width: 900px) {
   .sidebar { display: none; }
