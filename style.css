@@ -143,6 +143,56 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   font-size: 0.88rem; color: #222; margin-bottom: 10px; overflow: auto;
 }
 .output-html { line-height: 1.6; font-family: inherit; }
+
+/* ===== Markdown 预览渲染 ===== */
+.output-html h1, .output-html h2, .output-html h3,
+.output-html h4, .output-html h5, .output-html h6 {
+  margin: 1.2em 0 0.6em; font-weight: 600; line-height: 1.3; color: #1a1a1a;
+}
+.output-html h1 { font-size: 1.8em; border-bottom: 1px solid #eaecef; padding-bottom: 0.3em; }
+.output-html h2 { font-size: 1.5em; border-bottom: 1px solid #eaecef; padding-bottom: 0.3em; }
+.output-html h3 { font-size: 1.25em; }
+.output-html h4 { font-size: 1.1em; }
+.output-html h5 { font-size: 1em; }
+.output-html h6 { font-size: 0.9em; color: #6a737d; }
+.output-html > *:first-child { margin-top: 0; }
+.output-html p { margin: 0.6em 0; }
+.output-html a { color: #409eff; text-decoration: none; }
+.output-html a:hover { text-decoration: underline; }
+.output-html ul, .output-html ol { margin: 0.6em 0; padding-left: 2em; }
+.output-html li { margin: 0.2em 0; }
+.output-html blockquote {
+  margin: 0.8em 0; padding: 0 1em; color: #6a737d; border-left: 4px solid #dfe2e5;
+}
+.output-html code {
+  font-family: 'JetBrains Mono','Fira Mono','Consolas',monospace;
+  background: #f0f2f5; padding: 0.2em 0.4em; border-radius: 4px; font-size: 0.88em;
+}
+.output-html pre {
+  background: #f6f8fa; border: 1px solid #e0e0e0; border-radius: 6px;
+  padding: 12px; overflow: auto; margin: 0.8em 0;
+}
+.output-html pre code { background: none; padding: 0; font-size: 0.85em; }
+.output-html table { border-collapse: collapse; margin: 0.8em 0; display: block; overflow: auto; }
+.output-html th, .output-html td { border: 1px solid #dfe2e5; padding: 6px 13px; }
+.output-html th { background: #f6f8fa; font-weight: 600; }
+.output-html tr:nth-child(2n) { background: #fafbfc; }
+.output-html img { max-width: 100%; }
+.output-html hr { border: none; border-top: 1px solid #eaecef; margin: 1.2em 0; }
+
+/* ===== Markdown 目录文件列表 ===== */
+.md-file-list {
+  list-style: none; margin: 0 0 8px; padding: 6px;
+  max-height: 140px; overflow: auto;
+  background: #fafbfc; border: 1px solid #e0e0e0; border-radius: 8px;
+}
+.md-file-list li {
+  padding: 4px 8px; border-radius: 5px; cursor: pointer;
+  font-size: 0.82rem; color: #555; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.md-file-list li:hover { background: #eef2f7; color: #409eff; }
+.md-file-list li.active { background: #409eff; color: #fff; }
 .error { color: #e74c3c; font-size: 0.88rem; margin-top: 4px; }
 .info-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
 .info-label { font-size: 0.85rem; color: #888; white-space: nowrap; }
